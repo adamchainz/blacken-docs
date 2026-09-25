@@ -9,6 +9,10 @@ Unreleased
 
   `PR #445 <https://github.com/adamchainz/blacken-docs/pull/445>`__.
 
+* Use the target version from Black’s configuration file when ``--target-version`` is not given.
+
+  Thanks to Hugo van Kemenade for the report in `Issue #442 <https://github.com/adamchainz/blacken-docs/issues/442>`__, and thanks to Youngseok Oh for the fix in `PR #443 <https://github.com/adamchainz/blacken-docs/pull/443>`__.
+
 * Support Python 3.15.
 
   `PR #438 <https://github.com/adamchainz/blacken-docs/pull/438>`__.
