@@ -2,8 +2,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+1.21.0 (2026-11-28)
+-------------------
 
 * Drop Python 3.10 support.
 
