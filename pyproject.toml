@@ -32,7 +32,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "black>=22.1",
+  "black>=23.1",
 ]
 urls.Changelog = "https://github.com/adamchainz/blacken-docs/blob/main/CHANGELOG.rst"
 urls.Repository = "https://github.com/asottile/blacken-docs"
@@ -40,7 +40,7 @@ scripts.blacken-docs = "blacken_docs:main"
 
 [dependency-groups]
 test = [
-  "black>=22.1",
+  "black>=23.1",
   "coverage[toml]",
   "pytest>=9",
   "pytest-randomly",

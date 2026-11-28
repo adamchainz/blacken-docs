@@ -56,11 +56,11 @@ test = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "black", specifier = ">=22.1" }]
+requires-dist = [{ name = "black", specifier = ">=23.1" }]
 
 [package.metadata.requires-dev]
 test = [
-    { name = "black", specifier = ">=22.1" },
+    { name = "black", specifier = ">=23.1" },
     { name = "coverage", extras = ["toml"] },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-randomly" },

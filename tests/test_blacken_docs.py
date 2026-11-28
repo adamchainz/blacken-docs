@@ -12,6 +12,14 @@ from blacken_docs import __main__  # noqa: F401
 BLACK_MODE = black.Mode(line_length=DEFAULT_LINE_LENGTH)
 
 
+@pytest.fixture(autouse=True)
+def isolate_user_black_config(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "black.files.find_user_pyproject_toml",
+        lambda: tmp_path / "absent-black-config",
+    )
+
+
 def test_format_src_trivial():
     after, _ = blacken_docs.format_str("", BLACK_MODE)
     assert after == ""
@@ -1418,6 +1426,92 @@ def test_integration_multiple_target_version(tmp_path):
         ("--target-version", "py35", "--target-version", "py36", str(f)),
     )
     assert result2 == 0
+
+
+TARGET_VERSION_EXAMPLE = (
+    "```python\n"
+    "def very_very_long_function_name(\n"
+    "    very_very_very_very_very_very,\n"
+    "    another_very_very_very_long_name,\n"
+    "    *long_long_long_long_long_long\n"
+    "):\n"
+    "    pass\n"
+    "```\n"
+)
+TARGET_VERSION_EXAMPLE_PY36 = TARGET_VERSION_EXAMPLE.replace(
+    "*long_long_long_long_long_long\n",
+    "*long_long_long_long_long_long,\n",
+)
+
+
+def test_integration_target_version_from_config(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.black]\ntarget-version = ["py36"]\n'
+    )
+    f = tmp_path / "f.md"
+    f.write_text(TARGET_VERSION_EXAMPLE)
+
+    result = blacken_docs.main((str(f),))
+
+    assert result == 1
+    assert f.read_text() == TARGET_VERSION_EXAMPLE_PY36
+
+
+def test_integration_target_version_from_requires_python(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "pyproject.toml").write_text('[project]\nrequires-python = ">=3.6"\n')
+    f = tmp_path / "f.md"
+    f.write_text(TARGET_VERSION_EXAMPLE)
+
+    result = blacken_docs.main((str(f),))
+
+    assert result == 1
+    assert f.read_text() == TARGET_VERSION_EXAMPLE_PY36
+
+
+def test_integration_target_version_cli_overrides_config(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.black]\ntarget-version = ["py36"]\n'
+    )
+    f = tmp_path / "f.md"
+    f.write_text(TARGET_VERSION_EXAMPLE)
+
+    result = blacken_docs.main(("--target-version", "py35", str(f)))
+
+    assert result == 0
+    assert f.read_text() == TARGET_VERSION_EXAMPLE
+
+
+def test_integration_target_version_config_ignores_other_options(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("[tool.black]\nline-length = 10\n")
+    f = tmp_path / "f.md"
+    f.write_text("```python\nx = [1, 2, 3]\n```\n")
+
+    result = blacken_docs.main((str(f),))
+
+    assert result == 0
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        "[tool.black]\ntarget-version = [",
+        '[tool.black]\ntarget-version = "py36"\n',
+        '[tool.black]\ntarget-version = ["py999"]\n',
+    ],
+    ids=["invalid-toml", "not-list", "unknown-version"],
+)
+def test_integration_target_version_config_invalid(tmp_path, capsys, config):
+    (tmp_path / "pyproject.toml").write_text(config)
+    f = tmp_path / "f.md"
+    f.write_text(TARGET_VERSION_EXAMPLE)
+
+    with pytest.raises(SystemExit) as excinfo:
+        blacken_docs.main((str(f),))
+
+    assert excinfo.value.code == 2
+    assert "error:" in capsys.readouterr().err
+    assert f.read_text() == TARGET_VERSION_EXAMPLE
 
 
 def test_integration_skip_string_normalization(tmp_path):

@@ -31,7 +31,7 @@ Use **pip**:
 
 Python 3.11 to 3.15 supported.
 
-Black 22.1.0+ supported.
+Black 23.1.0+ supported.
 
 pre-commit hook
 ---------------
@@ -118,6 +118,9 @@ blacken-docs currently passes the following options through to Black:
 
   .. |-t / --target-version| replace:: ``-t`` / ``--target-version``
   __ https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html#t-target-version
+
+  When not given, blacken-docs uses the target version from Black’s `configuration file <https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html#configuration-via-a-file>`__, if any.
+  Other settings from the file are not used.
 
 It also has the below extra options:
 
