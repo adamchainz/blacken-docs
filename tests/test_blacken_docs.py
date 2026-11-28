@@ -951,6 +951,33 @@ def test_format_src_rst_literal_blocks_within_directive():
     assert errors == []
 
 
+def test_format_src_rst_literal_blocks_within_prose_directive():
+    before = dedent(
+        """\
+        .. note::
+
+            Example::
+
+                f(1,2,3)
+        """
+    )
+    after, errors = blacken_docs.format_str(
+        before,
+        BLACK_MODE,
+        rst_literal_blocks=True,
+    )
+    assert after == dedent(
+        """\
+        .. note::
+
+            Example::
+
+                f(1, 2, 3)
+        """
+    )
+    assert errors == []
+
+
 def test_format_src_rst_literal_blocks_empty():
     before = dedent(
         """
