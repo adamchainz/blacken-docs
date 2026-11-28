@@ -31,7 +31,7 @@ Use **pip**:
 
 Python 3.11 to 3.15 supported.
 
-Black 22.1.0+ supported.
+Black 23.1.0+ supported.
 
 pre-commit hook
 ---------------
