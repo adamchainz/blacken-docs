@@ -22,6 +22,10 @@ Unreleased
 
   Thanks to Daniel Roy Greenfeld in `PR #452 <https://github.com/adamchainz/blacken-docs/pull/452>`__.
 
+* Allow different indentation for LaTeX block delimiters.
+
+  Thanks to Peter Cock for the report in `Issue #121 <https://github.com/adamchainz/blacken-docs/issues/121>`__, and thanks to Jinyong Li for the fix in `PR #450 <https://github.com/adamchainz/blacken-docs/pull/450>`__.
+
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.
   This makes builds with uv about nine times faster, since uv runs the backend natively, without creating a build environment or spawning a Python process.
   Additionally, source distributions no longer include test files, which setuptools previously included incompletely, missing the files needed to actually run them.
