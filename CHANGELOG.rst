@@ -26,6 +26,11 @@ Unreleased
 
   Thanks to Peter Cock for the report in `Issue #121 <https://github.com/adamchainz/blacken-docs/issues/121>`__, and thanks to Jinyong Li for the fix in `PR #450 <https://github.com/adamchainz/blacken-docs/pull/450>`__.
 
+* Skip literal blocks within directives when using ``--rst-literal-blocks``, such as the reStructuredText source within a ``.. code-block:: rst`` body.
+  Previously these were passed to Black, which reported a parse error.
+
+  Thanks to Xia Jiang in `PR #447 <https://github.com/adamchainz/blacken-docs/pull/447>`__.
+
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.
   This makes builds with uv about nine times faster, since uv runs the backend natively, without creating a build environment or spawning a Python process.
   Additionally, source distributions no longer include test files, which setuptools previously included incompletely, missing the files needed to actually run them.
