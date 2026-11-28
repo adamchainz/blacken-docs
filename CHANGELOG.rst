@@ -11,6 +11,10 @@ Unreleased
 
 * Drop Python 3.9 support.
 
+* Support Quarto-style code blocks in Markdown files, where the fencing starts with syntax like `````{.python}``.
+
+  Thanks to Daniel Roy Greenfeld in `PR #452 <https://github.com/adamchainz/blacken-docs/pull/452>`__.
+
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.
   This makes builds with uv about nine times faster, since uv runs the backend natively, without creating a build environment or spawning a Python process.
   Additionally, source distributions no longer include test files, which setuptools previously included incompletely, missing the files needed to actually run them.
