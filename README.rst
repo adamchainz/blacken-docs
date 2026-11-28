@@ -160,6 +160,18 @@ And “pycon” blocks:
 
     ```
 
+Python blocks may also use Pandoc’s attribute syntax, as used by `Quarto <https://quarto.org/>`__:
+
+.. code-block:: markdown
+
+    ```{.python filename="run.py"}
+    def hello():
+        print("hello world")
+    ```
+
+The language class must come first, after any identifier, as Pandoc requires.
+Quarto’s executable cells, like `````{python}``, are not formatted, since they may contain Jupyter-only syntax, and Black would change their ``#|`` cell options.
+
 Prevent formatting within a block using ``blacken-docs:off`` and ``blacken-docs:on`` comments:
 
 .. code-block:: markdown

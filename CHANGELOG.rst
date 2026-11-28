@@ -11,7 +11,8 @@ Unreleased
 
 * Drop Python 3.9 support.
 
-* Support Quarto-style code blocks in Markdown files, where the fencing starts with syntax like `````{.python}``.
+* Support Pandoc’s attribute syntax for Markdown code blocks, as used by `Quarto <https://quarto.org/>`__, such as `````{.python filename="run.py"}``.
+  The pre-commit hook now also runs on ``.qmd`` files.
 
   Thanks to Daniel Roy Greenfeld in `PR #452 <https://github.com/adamchainz/blacken-docs/pull/452>`__.
 
