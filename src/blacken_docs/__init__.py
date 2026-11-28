@@ -50,6 +50,15 @@ RST_RE = re.compile(
     rf"(?P<code>(^((?P=indent) +.*)?\n)+)",
     re.MULTILINE,
 )
+RST_CODE_DIRECTIVE_RE = re.compile(
+    rf"^(?P<indent> *)\.\. "
+    rf"(jupyter-execute|{BLOCK_TYPES}|{DOCTEST_TYPES}|"
+    rf"doctest|testoutput|parsed-literal)::.*\n"
+    rf"((?P=indent) +:.*\n)*"
+    rf"( *\n)*"
+    rf"(^((?P=indent) +.*)?\n)+",
+    re.MULTILINE,
+)
 RST_LITERAL_BLOCKS_RE = re.compile(
     r"(?P<before>"
     r"^(?! *\.\. )(?P<indent> *).*::\n"
@@ -282,7 +291,9 @@ def format_str(
         # Skip literal blocks within directives, since these are the content
         # of the directive rather than prose, such as the reStructuredText
         # source within a ``.. code-block:: rst`` body.
-        rst_directive_ranges = [match.span() for match in RST_RE.finditer(src)]
+        rst_directive_ranges = [
+            match.span() for match in RST_CODE_DIRECTIVE_RE.finditer(src)
+        ]
         src = RST_LITERAL_BLOCKS_RE.sub(
             _rst_literal_blocks_match,
             src,
