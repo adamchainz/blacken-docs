@@ -88,7 +88,7 @@ Unreleased
 * Support passing the ``--preview`` option through to Black, to select the future style.
 
 * Remove ``language_version`` from ``.pre-commit-hooks.yaml``.
-  This change allows ``default_language_version`` in ``.pre-commit-config.yaml` to take precedence.
+  This change allows ``default_language_version`` in ``.pre-commit-config.yaml`` to take precedence.
 
   Thanks to Aneesh Agrawal in `PR #258 <https://github.com/adamchainz/blacken-docs/pull/258>`__.
 
