@@ -14,9 +14,16 @@ from black.mode import TargetVersion
 
 PYGMENTS_PY_LANGS = frozenset(("python", "py", "sage", "python3", "py3", "numpy"))
 PYGMENTS_PY_LANGS_RE_FRAGMENT = f"({'|'.join(PYGMENTS_PY_LANGS)})"
+MD_ATTRIBUTES_RE_FRAGMENT = (
+    r"\{[^\S\r\n]*"
+    r"(#[^\s}]+[^\S\r\n]+)?"
+    rf"\.{PYGMENTS_PY_LANGS_RE_FRAGMENT}"
+    r"([^\S\r\n][^}\n]*)?"
+    r"\}"
+)
 MD_RE = re.compile(
     r"(?P<before>^(?P<indent> *)```[^\S\r\n]*"
-    + PYGMENTS_PY_LANGS_RE_FRAGMENT
+    + rf"({PYGMENTS_PY_LANGS_RE_FRAGMENT}|{MD_ATTRIBUTES_RE_FRAGMENT})"
     + r"( .*?)?\n)"
     r"(?P<code>.*?)"
     r"(?P<after>^(?P=indent)```[^\S\r\n]*$)",

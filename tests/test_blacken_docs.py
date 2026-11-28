@@ -34,6 +34,185 @@ def test_format_src_markdown_simple():
     )
 
 
+def test_format_src_markdown_attributes():
+    before = dedent(
+        """\
+        ```{.python}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```{.python}
+        f(1, 2, 3)
+        ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_spaces():
+    before = dedent(
+        """\
+        ``` { .python }
+        f(1,2,3)
+        ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ``` { .python }
+        f(1, 2, 3)
+        ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_short_name():
+    before = dedent(
+        """\
+        ```{.py}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```{.py}
+        f(1, 2, 3)
+        ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_identifier():
+    before = dedent(
+        """\
+        ```{#example .python .numberLines}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```{#example .python .numberLines}
+        f(1, 2, 3)
+        ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_key_value():
+    before = dedent(
+        """\
+        ```{.python filename="run.py"}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```{.python filename="run.py"}
+        f(1, 2, 3)
+        ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_indented():
+    before = dedent(
+        """\
+        - item
+
+          ```{.python}
+          f(1,2,3)
+          ```
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        - item
+
+          ```{.python}
+          f(1, 2, 3)
+          ```
+        """
+    )
+
+
+def test_format_src_markdown_attributes_other_language():
+    before = dedent(
+        """\
+        ```{.pythonic}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert errors == []
+    assert after == before
+
+
+def test_format_src_markdown_attributes_python_not_first_class():
+    before = dedent(
+        """\
+        ```{.numberLines .python}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert errors == []
+    assert after == before
+
+
+def test_format_src_markdown_attributes_unclosed():
+    before = dedent(
+        """\
+        ```{.python x
+        }
+        f(1,2,3)
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert errors == []
+    assert after == before
+
+
+def test_format_src_markdown_quarto_executable():
+    before = dedent(
+        """\
+        ```{python}
+        #| echo: false
+        f(1,2,3)
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert errors == []
+    assert after == before
+
+
+def test_format_src_markdown_quarto_unexecuted():
+    before = dedent(
+        """\
+        ```{{python}}
+        f(1,2,3)
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert errors == []
+    assert after == before
+
+
 def test_format_src_markdown_leading_whitespace():
     before = dedent(
         """\
