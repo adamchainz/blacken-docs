@@ -951,6 +951,56 @@ def test_format_src_rst_literal_blocks_within_directive():
     assert errors == []
 
 
+@pytest.mark.parametrize(
+    "directive",
+    [
+        ".. code-block::",
+        ".. code-block:: shell-session",
+        ".. code:: c++",
+        ".. doctest::",
+        ".. testoutput::",
+        ".. parsed-literal::",
+    ],
+)
+def test_format_src_rst_literal_blocks_within_other_code_directive(directive):
+    before = dedent(
+        f"""\
+        {directive}
+
+            A literal block::
+
+                This is not Python.
+        """
+    )
+    after, errors = blacken_docs.format_str(
+        before,
+        BLACK_MODE,
+        rst_literal_blocks=True,
+    )
+    assert after == before
+    assert errors == []
+
+
+def test_format_src_rst_literal_blocks_within_directive_with_options():
+    before = dedent(
+        """\
+        .. code-block:: rst
+            :caption: Example
+
+            A literal block::
+
+                This is not Python.
+        """
+    )
+    after, errors = blacken_docs.format_str(
+        before,
+        BLACK_MODE,
+        rst_literal_blocks=True,
+    )
+    assert after == before
+    assert errors == []
+
+
 def test_format_src_rst_literal_blocks_within_prose_directive():
     before = dedent(
         """\
