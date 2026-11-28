@@ -7,9 +7,15 @@ Unreleased
 
 * Drop Python 3.10 support.
 
+  `PR #445 <https://github.com/adamchainz/blacken-docs/pull/445>`__.
+
 * Support Python 3.15.
 
+  `PR #438 <https://github.com/adamchainz/blacken-docs/pull/438>`__.
+
 * Drop Python 3.9 support.
+
+  `PR #408 <https://github.com/adamchainz/blacken-docs/pull/408>`__.
 
 * Support Pandoc’s attribute syntax for Markdown code blocks, as used by `Quarto <https://quarto.org/>`__, such as `````{.python filename="run.py"}``.
   The pre-commit hook now also runs on ``.qmd`` files.
@@ -19,6 +25,8 @@ Unreleased
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.
   This makes builds with uv about nine times faster, since uv runs the backend natively, without creating a build environment or spawning a Python process.
   Additionally, source distributions no longer include test files, which setuptools previously included incompletely, missing the files needed to actually run them.
+
+  `PR #439 <https://github.com/adamchainz/blacken-docs/pull/439>`__.
 
 1.20.0 (2025-09-08)
 -------------------
