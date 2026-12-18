@@ -209,14 +209,22 @@ def format_str(
     def _pycon_match(match: Match[str]) -> str:
         code = ""
         fragment: str | None = None
+        fragment_source: list[str] = []
 
         def finish_fragment() -> None:
             nonlocal code
             nonlocal fragment
 
             if fragment is not None:
-                with _collect_error(match):
+                try:
                     fragment = black.format_str(fragment, mode=black_mode)
+                except Exception as e:
+                    errors.append(CodeBlockError(match.start(), e))
+                    # Keep the fragment as written, otherwise formatting it
+                    # again would give a different result.
+                    code += "".join(f"{line}\n" for line in fragment_source)
+                    fragment = None
+                    return
                 fragment_lines = fragment.splitlines()
                 code += f"{PYCON_PREFIX}{fragment_lines[0]}\n"
                 for line in fragment_lines[1:]:
@@ -242,10 +250,12 @@ def format_str(
             continuation_match = PYCON_CONTINUATION_RE.match(line)
             if continuation_match and fragment is not None:
                 fragment += line[continuation_match.end() :] + "\n"
+                fragment_source.append(line)
             else:
                 finish_fragment()
                 if line.startswith(PYCON_PREFIX):
                     fragment = line[len(PYCON_PREFIX) :] + "\n"
+                    fragment_source = [line]
                 else:
                     code += orig_line[indentation:] + "\n"
         finish_fragment()
