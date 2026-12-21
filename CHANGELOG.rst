@@ -8,6 +8,8 @@ Unreleased
 * Keep the line endings of files that use CRLF.
   Previously, a rewritten file was saved with LF line endings throughout.
 
+  `PR #462 <https://github.com/adamchainz/blacken-docs/pull/462>`__.
+
 1.21.0 (2026-11-28)
 -------------------
 
