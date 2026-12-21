@@ -2,6 +2,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Keep the line endings of files that use CRLF.
+  Previously, a rewritten file was saved with LF line endings throughout.
+
 1.21.0 (2026-11-28)
 -------------------
 
