@@ -2,6 +2,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Fix ``blacken-docs:off`` comments being ignored when formatting changed the length of an earlier code block.
+
 1.21.0 (2026-11-28)
 -------------------
 
