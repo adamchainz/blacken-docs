@@ -2,6 +2,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Fix lines that contain only spaces in reStructuredText code blocks.
+  They could reduce the indentation of the whole block, and at the end of a block, the blank line before the next paragraph was removed.
+
 1.21.0 (2026-11-28)
 -------------------
 
