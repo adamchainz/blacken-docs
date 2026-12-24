@@ -102,8 +102,8 @@ PYTHONTEX_RE = re.compile(
     rf"(?P<after>^ *\\end{{(?P=lang)}}\s*$)",
     re.DOTALL | re.MULTILINE,
 )
-INDENT_RE = re.compile("^ +(?=[^ ])", re.MULTILINE)
-TRAILING_NL_RE = re.compile(r"\n+\Z", re.MULTILINE)
+INDENT_RE = re.compile(r"^ +(?=[^ \n])", re.MULTILINE)
+TRAILING_NL_RE = re.compile(r"\n[ \n]*\Z")
 ON_OFF = r"blacken-docs:(on|off)"
 ON_OFF_COMMENT_RE = re.compile(
     # Markdown
