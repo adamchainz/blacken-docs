@@ -1827,6 +1827,54 @@ def test_format_src_rst_pycon_code_block_is_final_line2():
     )
 
 
+def test_format_src_rst_pycon_blank_line_in_string():
+    before = dedent(
+        '''\
+        .. code-block:: pycon
+
+            >>> x = """a
+            ...
+            ... b"""
+            >>> y = f"""{x}
+            ...
+            ...
+            ... c""" + 'd'
+        '''
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        '''\
+        .. code-block:: pycon
+
+            >>> x = """a
+            ...
+            ... b"""
+            >>> y = f"""{x}
+            ...
+            ...
+            ... c""" + "d"
+        '''
+    )
+
+
+def test_format_src_rst_pycon_blank_lines_in_code_and_string():
+    before = dedent(
+        '''\
+        .. code-block:: pycon
+
+            >>> if True:
+            ...     x = 1
+            ...     def f():
+            ...         """a
+            ...
+            ...         b"""
+            ...
+        '''
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == before
+
+
 def test_format_src_rst_pycon_nested_def1():
     before = dedent(
         """\

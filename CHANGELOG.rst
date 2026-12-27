@@ -2,6 +2,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Keep blank lines within multi-line strings in ``pycon`` blocks.
+
 1.21.0 (2026-11-28)
 -------------------
 

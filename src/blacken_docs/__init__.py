@@ -4,8 +4,10 @@ import argparse
 import contextlib
 import re
 import textwrap
+import tokenize
 from bisect import bisect
 from collections.abc import Generator, Sequence
+from io import StringIO
 from re import Match
 
 import black
@@ -215,11 +217,20 @@ def format_str(
             nonlocal fragment
 
             if fragment is not None:
+                blank_lines = set()
                 with _collect_error(match):
                     fragment = black.format_str(fragment, mode=black_mode)
+                    # Blank lines within multi-line strings have no NL token.
+                    blank_lines = {
+                        token.start[0]
+                        for token in tokenize.generate_tokens(
+                            StringIO(fragment).readline
+                        )
+                        if token.type == tokenize.NL
+                    }
                 fragment_lines = fragment.splitlines()
                 code += f"{PYCON_PREFIX}{fragment_lines[0]}\n"
-                for line in fragment_lines[1:]:
+                for lineno, line in enumerate(fragment_lines[1:], start=2):
                     # Skip blank lines to handle Black adding a blank above
                     # functions within blocks. A blank line would end the REPL
                     # continuation prompt.
@@ -230,6 +241,8 @@ def format_str(
                     # ...
                     if line:
                         code += f"{PYCON_CONTINUATION_PREFIX} {line}\n"
+                    elif lineno not in blank_lines:
+                        code += f"{PYCON_CONTINUATION_PREFIX}\n"
                 if fragment_lines[-1].startswith(" "):
                     code += f"{PYCON_CONTINUATION_PREFIX}\n"
                 fragment = None
