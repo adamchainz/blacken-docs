@@ -854,6 +854,34 @@ def test_format_src_rst():
     )
 
 
+def test_format_src_rst_whitespace_only_line():
+    before = ".. code-block:: python\n\n    f(1,2)\n  \n    f(3,4)\n\nworld\n"
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == (".. code-block:: python\n\n    f(1, 2)\n\n    f(3, 4)\n\nworld\n")
+
+
+def test_format_src_rst_whitespace_only_line_at_end():
+    before = ".. code-block:: python\n\n    f(1,2)\n    \nworld\n"
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == ".. code-block:: python\n\n    f(1, 2)\n    \nworld\n"
+
+
+def test_format_src_rst_literal_blocks_whitespace_only_lines():
+    before = "hello::\n\n    f(1,2)\n  \n    f(3,4)\n    \nworld\n"
+    after, _ = blacken_docs.format_str(
+        before,
+        BLACK_MODE,
+        rst_literal_blocks=True,
+    )
+    assert after == "hello::\n\n    f(1, 2)\n\n    f(3, 4)\n    \nworld\n"
+
+
+def test_format_src_rst_pycon_whitespace_only_line():
+    before = ".. code-block:: pycon\n\n    >>> f(1,2)\n  \n    >>> f(3,4)\n"
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == ".. code-block:: pycon\n\n    >>> f(1, 2)\n\n    >>> f(3, 4)\n"
+
+
 def test_format_src_rst_empty():
     before = "some text\n\n.. code-block:: python\n\n\nsome other text\n"
     after, _ = blacken_docs.format_str(before, BLACK_MODE)
