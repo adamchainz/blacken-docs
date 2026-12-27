@@ -314,6 +314,8 @@ def format_file(
 ) -> int:
     with open(filename, encoding="UTF-8") as f:
         contents = f.read()
+        # Keep the file's own line endings when it uses a single style.
+        newline = f.newlines if isinstance(f.newlines, str) else None
     new_contents, errors = format_str(
         contents,
         black_mode,
@@ -330,7 +332,7 @@ def format_file(
         print(f"{filename}: Requires a rewrite.")
         return 1
     print(f"{filename}: Rewriting...")
-    with open(filename, "w", encoding="UTF-8") as f:
+    with open(filename, "w", encoding="UTF-8", newline=newline) as f:
         f.write(new_contents)
     return 1
 

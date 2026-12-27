@@ -1252,6 +1252,20 @@ def test_integration_modifies(tmp_path, capsys):
     assert f.read_text() == ("```python\nf(1, 2, 3)\n```\n")
 
 
+def test_integration_modifies_keeps_crlf_line_endings(tmp_path, capsys):
+    f = tmp_path / "f.md"
+    f.write_bytes(b"# Title\r\n\r\n```python\r\nf(1,2,3)\r\n```\r\n\r\nText\r\n")
+
+    result = blacken_docs.main((str(f),))
+
+    assert result == 1
+    out, _ = capsys.readouterr()
+    assert out == f"{f}: Rewriting...\n"
+    assert f.read_bytes() == (
+        b"# Title\r\n\r\n```python\r\nf(1, 2, 3)\r\n```\r\n\r\nText\r\n"
+    )
+
+
 def test_integration_line_length(tmp_path):
     f = tmp_path / "f.md"
     f.write_text(
