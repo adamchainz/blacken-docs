@@ -5,7 +5,7 @@ import contextlib
 import re
 import textwrap
 from bisect import bisect
-from collections.abc import Generator, Sequence
+from collections.abc import Callable, Generator, Sequence
 from re import Match
 
 import black
@@ -130,19 +130,23 @@ def format_str(
 ) -> tuple[str, Sequence[CodeBlockError]]:
     errors: list[CodeBlockError] = []
 
-    off_ranges = []
-    off_start = None
-    for comment in re.finditer(ON_OFF_COMMENT_RE, src):
-        # Check for the "off" value across the multiple (on|off) groups.
-        if "off" in comment.groups():
-            if off_start is None:
-                off_start = comment.start()
-        else:
-            if off_start is not None:
-                off_ranges.append((off_start, comment.end()))
-                off_start = None
-    if off_start is not None:
-        off_ranges.append((off_start, len(src)))
+    off_ranges: list[tuple[int, int]] = []
+
+    def _find_off_ranges(src: str) -> list[tuple[int, int]]:
+        ranges = []
+        off_start = None
+        for comment in re.finditer(ON_OFF_COMMENT_RE, src):
+            # Check for the "off" value across the multiple (on|off) groups.
+            if "off" in comment.groups():
+                if off_start is None:
+                    off_start = comment.start()
+            else:
+                if off_start is not None:
+                    ranges.append((off_start, comment.end()))
+                    off_start = None
+        if off_start is not None:
+            ranges.append((off_start, len(src)))
+        return ranges
 
     def _within_ranges(
         ranges: list[tuple[int, int]], code_range: tuple[int, int]
@@ -284,10 +288,18 @@ def format_str(
         code = textwrap.indent(code, match["indent"])
         return f"{match['before']}{code}{match['after']}"
 
-    src = MD_RE.sub(_md_match, src)
-    src = MD_PYCON_RE.sub(_md_pycon_match, src)
-    src = RST_RE.sub(_rst_match, src)
-    src = RST_PYCON_RE.sub(_rst_pycon_match, src)
+    def _sub(
+        regex: re.Pattern[str], replace: Callable[[Match[str]], str], src: str
+    ) -> str:
+        nonlocal off_ranges
+        # Previous substitutions may have moved the comments.
+        off_ranges = _find_off_ranges(src)
+        return regex.sub(replace, src)
+
+    src = _sub(MD_RE, _md_match, src)
+    src = _sub(MD_PYCON_RE, _md_pycon_match, src)
+    src = _sub(RST_RE, _rst_match, src)
+    src = _sub(RST_PYCON_RE, _rst_pycon_match, src)
     if rst_literal_blocks:
         # Skip literal blocks within directives, since these are the content
         # of the directive rather than prose, such as the reStructuredText
@@ -295,13 +307,14 @@ def format_str(
         rst_directive_ranges = [
             match.span() for match in RST_CODE_DIRECTIVE_RE.finditer(src)
         ]
-        src = RST_LITERAL_BLOCKS_RE.sub(
+        src = _sub(
+            RST_LITERAL_BLOCKS_RE,
             _rst_literal_blocks_match,
             src,
         )
-    src = LATEX_RE.sub(_latex_match, src)
-    src = LATEX_PYCON_RE.sub(_latex_pycon_match, src)
-    src = PYTHONTEX_RE.sub(_latex_match, src)
+    src = _sub(LATEX_RE, _latex_match, src)
+    src = _sub(LATEX_PYCON_RE, _latex_pycon_match, src)
+    src = _sub(PYTHONTEX_RE, _latex_match, src)
     return src, errors
 
 

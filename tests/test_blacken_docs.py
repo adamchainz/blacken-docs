@@ -599,6 +599,43 @@ def test_format_src_markdown_comments_disable_pycon():
     assert after == before
 
 
+def test_format_src_markdown_comments_off_after_reformatted_block():
+    before = dedent(
+        """\
+        ```python
+        items = [1, 2, 3, 4, 5, 6,]
+        ```
+
+        <!-- blacken-docs:off -->
+        ```pycon
+        >>> 'single quotes rock'
+        ```
+        <!-- blacken-docs:on -->
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```python
+        items = [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+        ]
+        ```
+
+        <!-- blacken-docs:off -->
+        ```pycon
+        >>> 'single quotes rock'
+        ```
+        <!-- blacken-docs:on -->
+        """
+    )
+
+
 def test_format_src_latex_minted():
     before = dedent(
         """\
@@ -1953,6 +1990,55 @@ def test_format_src_rst_pycon_comment_before_promopt():
 
             # Comment about next line
             >>> pass
+        """
+    )
+
+
+def test_format_src_rst_comments_off_after_reformatted_block():
+    before = dedent(
+        """\
+        .. code-block:: python
+
+            items = [1, 2, 3, 4, 5, 6,]
+
+        .. blacken-docs:off
+
+        .. code-block:: pycon
+
+            >>> 'single quotes rock'
+
+        .. blacken-docs:on
+
+        .. code-block:: pycon
+
+            >>> 'double quotes rock'
+        """
+    )
+    after, _ = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        .. code-block:: python
+
+            items = [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+            ]
+
+        .. blacken-docs:off
+
+        .. code-block:: pycon
+
+            >>> 'single quotes rock'
+
+        .. blacken-docs:on
+
+        .. code-block:: pycon
+
+            >>> "double quotes rock"
         """
     )
 
