@@ -2,6 +2,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Leave ``pycon`` code that Black cannot parse as it was written.
+  Previously, a blank ``...`` continuation line after such code was dropped on the first run and added back on the next one, so the file kept changing.
+
 1.21.0 (2026-11-28)
 -------------------
 

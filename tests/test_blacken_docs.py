@@ -1827,6 +1827,52 @@ def test_format_src_rst_pycon_code_block_is_final_line2():
     )
 
 
+def test_format_src_rst_pycon_invalid_code_is_unchanged():
+    before = dedent(
+        """\
+        .. code-block:: pycon
+
+            >>> for name in names:
+            ...     print name
+            ...
+            enero
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == before
+    assert len(errors) == 1
+    assert errors[0].offset == 0
+
+
+def test_format_src_markdown_pycon_invalid_code_is_unchanged():
+    before = dedent(
+        """\
+        ```pycon
+        >>> x = 1
+        >>> for name in names:
+        ...     print name
+        ...
+        >>> y   =   2
+        ```
+        """
+    )
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+    assert after == dedent(
+        """\
+        ```pycon
+        >>> x = 1
+        >>> for name in names:
+        ...     print name
+        ...
+        >>> y = 2
+        ```
+        """
+    )
+    assert len(errors) == 1
+    again, _ = blacken_docs.format_str(after, BLACK_MODE)
+    assert again == after
+
+
 def test_format_src_rst_pycon_nested_def1():
     before = dedent(
         """\
