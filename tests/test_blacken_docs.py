@@ -1444,6 +1444,22 @@ TARGET_VERSION_EXAMPLE_PY36 = TARGET_VERSION_EXAMPLE.replace(
 )
 
 
+@pytest.mark.parametrize("option", ["-t", "--target-version"])
+def test_integration_target_version_cli_invalid(tmp_path, capsys, option):
+    f = tmp_path / "f.md"
+    f.write_text(TARGET_VERSION_EXAMPLE)
+
+    with pytest.raises(SystemExit) as excinfo:
+        blacken_docs.main((option, "py999", str(f)))
+
+    assert excinfo.value.code == 2
+    stderr = capsys.readouterr().err
+    assert "error:" in stderr
+    assert "py999" in stderr
+    assert "Traceback" not in stderr
+    assert f.read_text() == TARGET_VERSION_EXAMPLE
+
+
 def test_integration_target_version_from_config(tmp_path):
     (tmp_path / "pyproject.toml").write_text(
         '[tool.black]\ntarget-version = ["py36"]\n'

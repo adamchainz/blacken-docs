@@ -335,6 +335,16 @@ def format_file(
     return 1
 
 
+def _parse_target_version(value: str) -> TargetVersion:
+    try:
+        return TargetVersion[value.upper()]
+    except KeyError as exc:
+        choices = ", ".join(v.name.lower() for v in TargetVersion)
+        raise argparse.ArgumentTypeError(
+            f"unknown target version {value!r} (choose from {choices})"
+        ) from exc
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -353,7 +363,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "-t",
         "--target-version",
         action="append",
-        type=lambda v: TargetVersion[v.upper()],
+        type=_parse_target_version,
         default=[],
         help=f"choices: {[v.name.lower() for v in TargetVersion]}",
         dest="target_versions",
