@@ -36,6 +36,15 @@ MD_PYCON_RE = re.compile(
     r"(?P<after>^(?P=indent)```[^\S\r\n]*$)",
     re.DOTALL | re.MULTILINE,
 )
+# A longer backtick fence or a tilde fence can quote a complete
+# triple-backtick example without opening a block to format inside it.
+MD_FENCE_RE = re.compile(
+    r"^(?P<indent> *)"
+    r"(?P<fence>(?P<marker>[`~])(?P=marker){2,})(?!(?P=marker))[^`\r\n]*\n"
+    r".*?"
+    r"^(?P=indent)(?P=fence)(?P=marker)*[^\S\r\n]*$",
+    re.DOTALL | re.MULTILINE,
+)
 BLOCK_TYPES = "(code|code-block|sourcecode|ipython)"
 DOCTEST_TYPES = "(testsetup|testcleanup|testcode)"
 RST_RE = re.compile(
@@ -162,8 +171,16 @@ def format_str(
         except Exception as e:
             errors.append(CodeBlockError(match.start(), e))
 
+    def _inside_markdown_example(match: Match[str]) -> bool:
+        start = match.start()
+        index = bisect(markdown_examples, start, key=lambda span: span[0])
+        if not index:
+            return False
+        fence_start, fence_end = markdown_examples[index - 1]
+        return fence_start < start < fence_end
+
     def _md_match(match: Match[str]) -> str:
-        if _within_ranges(off_ranges, match.span()):
+        if _inside_markdown_example(match) or _within_ranges(off_ranges, match.span()):
             return match[0]
         code = textwrap.dedent(match["code"])
         with _collect_error(match):
@@ -252,7 +269,7 @@ def format_str(
         return code
 
     def _md_pycon_match(match: Match[str]) -> str:
-        if _within_ranges(off_ranges, match.span()):
+        if _inside_markdown_example(match) or _within_ranges(off_ranges, match.span()):
             return match[0]
         code = _pycon_match(match)
         code = textwrap.indent(code, match["indent"])
@@ -284,7 +301,10 @@ def format_str(
         code = textwrap.indent(code, match["indent"])
         return f"{match['before']}{code}{match['after']}"
 
+    markdown_examples = [match.span() for match in MD_FENCE_RE.finditer(src)]
     src = MD_RE.sub(_md_match, src)
+    # Formatting earlier Python snippets may move the fenced examples.
+    markdown_examples = [match.span() for match in MD_FENCE_RE.finditer(src)]
     src = MD_PYCON_RE.sub(_md_pycon_match, src)
     src = RST_RE.sub(_rst_match, src)
     src = RST_PYCON_RE.sub(_rst_pycon_match, src)

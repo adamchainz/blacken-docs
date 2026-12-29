@@ -43,6 +43,54 @@ def test_format_src_markdown_simple():
     )
 
 
+@pytest.mark.parametrize("outer_fence", ["````", "~~~", "`````"])
+def test_format_src_fenced_markdown_example(outer_fence):
+    before = (
+        "```python\n"
+        "before(1,2)\n"
+        "```\n\n"
+        f"{outer_fence}markdown\n"
+        "```python\n"
+        "sample(1,2)\n"
+        "```\n\n"
+        "```pycon\n"
+        ">>> sample(1,2)\n"
+        "```\n"
+        f"{outer_fence}\n\n"
+        "```pycon\n"
+        ">>> after(1,2)\n"
+        "```\n"
+    )
+
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+
+    assert not errors
+    assert after == before.replace("before(1,2)", "before(1, 2)").replace(
+        "after(1,2)", "after(1, 2)"
+    )
+
+
+def test_format_src_markdown_longer_fence_closer():
+    before = (
+        "```text\n"
+        "prose\n"
+        "````\n\n"
+        "```python\n"
+        "actual_code(1,2)\n"
+        "```\n\n"
+        "````markdown\n"
+        "```python\n"
+        "example_code(1,2)\n"
+        "```\n"
+        "````\n"
+    )
+
+    after, errors = blacken_docs.format_str(before, BLACK_MODE)
+
+    assert not errors
+    assert after == before.replace("actual_code(1,2)", "actual_code(1, 2)")
+
+
 def test_format_src_markdown_attributes():
     before = dedent(
         """\
